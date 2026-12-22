@@ -1,0 +1,151 @@
+@if (roomState(); as state) {
+
+  @if (state.status === 'error') {
+
+    <div class="mx-auto max-w-4xl px-6 py-10">
+      <p class="text-center text-red-500">
+        {{ state.message }}
+      </p>
+    </div>
+
+  } @else {
+
+    <section class="mx-auto max-w-6xl px-6 py-10">
+
+      <div class="grid gap-8 lg:grid-cols-2">
+
+        <!-- IMAGE -->
+        <div class="overflow-hidden rounded-2xl">
+          <img
+            [src]="imageUrl + state.room.image"
+            [alt]="state.room.name"
+            class="h-full min-h-96 w-full object-cover"
+          >
+        </div>
+
+
+        <!-- INFORMATIONS -->
+        <div class="flex flex-col justify-between gap-8">
+
+          <div class="space-y-6">
+
+            <div class="flex items-start justify-between gap-4">
+
+              <div>
+                <p class="text-sm text-surface-500">
+                  Salle de coworking
+                </p>
+
+                <h1 class="mt-1 text-3xl font-semibold">
+                  {{ state.room.name }}
+                </h1>
+              </div>
+
+              @if (state.room.available) {
+                <p-tag
+                  value="Disponible"
+                  severity="success">
+                </p-tag>
+              } @else {
+                <p-tag
+                  value="Indisponible"
+                  severity="danger">
+                </p-tag>
+              }
+
+            </div>
+
+
+            <p class="leading-7 text-surface-600">
+              {{ state.room.description }}
+            </p>
+
+
+            <div class="border-t border-surface-200 pt-6">
+
+              <p class="text-sm text-surface-500">
+                Tarif
+              </p>
+
+              <div class="mt-1 flex items-end gap-2">
+
+                <span class="text-3xl font-semibold text-primary">
+                  {{ state.room.pricePerHour }} €
+                </span>
+
+                <span class="pb-1 text-surface-500">
+                  / heure
+                </span>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- ACTION PRINCIPALE -->
+          <div class="flex flex-col gap-3 sm:flex-row">
+
+            <button
+              [routerLink]="['/rooms', state.room.id, 'reservation']"
+              pButton
+              type="button"
+              class="flex-1"
+              [disabled]="!state.room.available">
+
+              Réserver cette salle
+
+            </button>
+
+            <button
+              pButton
+              type="button"
+              severity="secondary"
+              [outlined]="true"
+              routerLink="/rooms">
+
+              Retour aux salles
+
+            </button>
+
+          </div>
+
+        </div>
+      </div>
+      <!-- ADMIN -->
+      @if (isAdmin()) {
+
+        <div class="mt-10 border-t border-surface-200 pt-6">
+
+          <div class="flex flex-wrap gap-3 justify-center">
+
+            <button
+              pButton
+              type="button"
+              routerLink="edit">
+              Modifier
+            </button>
+
+            <button
+              pButton
+              type="button"
+              severity="danger"
+              [outlined]="true"
+              (click)="deleteRoom()">
+
+              Supprimer cette salle
+
+            </button>
+
+          </div>
+
+        </div>
+
+      }
+
+    </section>
+
+  }
+
+}

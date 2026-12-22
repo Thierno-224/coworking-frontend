@@ -1,0 +1,6 @@
+@if (room()) {
+  <app-room-form (formValue)="updateRoom($event)" [initialRoom]="room()"></app-room-form>
+} @else {
+  <p>Chargement ...</p>
+}
+

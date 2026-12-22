@@ -1,0 +1,154 @@
+<section class="mx-auto max-w-2xl px-6 py-10">
+
+  <h1 class="mb-8 text-3xl font-semibold">
+    Ajouter une salle
+  </h1>
+
+  <form
+    [formGroup]="roomForm"
+    (ngSubmit)="onFormValue()"
+    class="flex flex-col gap-6">
+
+    <!-- NOM -->
+    <div class="flex flex-col gap-2">
+
+      <label for="name" class="font-medium">
+        Nom de la salle
+      </label>
+
+      <input
+        pInputText
+        id="name"
+        type="text"
+        formControlName="name"
+        placeholder="Ex : Salle Horizon"
+        class="w-full"
+      >
+
+      @if (
+        roomForm.controls['name'].invalid &&
+        roomForm.controls['name'].touched
+        ) {
+        <small class="text-red-500">
+          Le nom est obligatoire.
+        </small>
+      }
+
+    </div>
+
+
+    <!-- DESCRIPTION -->
+    <div class="flex flex-col gap-2">
+
+      <label for="description" class="font-medium">
+        Description
+      </label>
+
+      <textarea
+        pTextarea
+        id="description"
+        formControlName="description"
+        rows="5"
+        placeholder="Décrivez la salle"
+        class="w-full">
+      </textarea>
+
+      @if (
+        roomForm.controls['description'].invalid &&
+        roomForm.controls['description'].touched
+        ) {
+        <small class="text-red-500">
+          La description est obligatoire.
+        </small>
+      }
+
+    </div>
+
+
+    <!-- PRIX -->
+    <div class="flex flex-col gap-2">
+
+      <label for="pricePerMinutes" class="font-medium">
+        Prix par minute
+      </label>
+
+      <input
+        pInputText
+        id="pricePerMinutes"
+        type="number"
+        step="0.1"
+        min="0.1"
+        formControlName="pricePerMinutes"
+        placeholder="0.50"
+        class="w-full"
+      >
+
+      @if (roomForm.controls['pricePerMinutes'].touched) {
+
+        @if (roomForm.controls['pricePerMinutes'].hasError('required')) {
+          <small class="text-red-500">
+            Le prix est obligatoire.
+          </small>
+        }
+
+        @if (roomForm.controls['pricePerMinutes'].hasError('min')) {
+          <small class="text-red-500">
+            Le prix doit être au minimum de 0,10 €.
+          </small>
+        }
+
+      }
+
+    </div>
+
+
+    <!-- DISPONIBILITÉ -->
+    <div class="flex items-center gap-3">
+
+      <input
+        id="available"
+        type="checkbox"
+        formControlName="available"
+        class="h-5 w-5 cursor-pointer"
+      >
+
+      <label
+        for="available"
+        class="cursor-pointer font-medium">
+        Salle disponible
+      </label>
+
+    </div>
+
+
+    <!-- IMAGE -->
+    <div class="flex flex-col gap-2">
+
+      <label for="image" class="font-medium">
+        Image
+      </label>
+
+      <input
+        id="image"
+        type="file"
+        accept="image/png, image/jpeg, image/webp"
+        (change)="onImageSelected($event)"
+      >
+
+    </div>
+
+
+    <!-- BOUTON -->
+    <button
+      pButton
+      type="submit"
+      [disabled]="roomForm.invalid"
+      class="w-full">
+
+      Confirmer
+
+    </button>
+
+  </form>
+
+</section>

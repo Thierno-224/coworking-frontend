@@ -1,0 +1,347 @@
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+
+  <div class="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+
+    <div>
+      <h1 class="text-3xl font-semibold text-surface-900">
+        Utilisateurs
+      </h1>
+
+      <p class="mt-2 text-surface-500">
+        Consultez la liste des utilisateurs enregistrés.
+      </p>
+    </div>
+
+    <input
+      pInputText
+      type="text"
+      [formControl]="searchControl"
+      placeholder="Rechercher par nom, prénom ou email..."
+      class="w-full md:w-80"
+    />
+
+  </div>
+
+
+  @if (users$ | async; as users) {
+
+    @if (users.length === 0) {
+
+      <div
+        class="rounded-2xl border border-surface-200 bg-surface-0 p-10 text-center shadow-sm">
+
+        <p class="text-surface-500">
+          Aucun utilisateur trouvé.
+        </p>
+
+      </div>
+
+    } @else {
+
+
+      <div class="space-y-4 md:hidden">
+
+        @for (user of users; track user.id) {
+
+          <article
+            class="rounded-2xl border border-surface-200 bg-surface-0 p-5 shadow-sm">
+
+            <div class="flex items-start justify-between gap-4">
+
+              <div class="min-w-0">
+
+                <p class="text-lg font-semibold text-surface-900">
+                  {{ user.firstName }} {{ user.lastName }}
+                </p>
+
+                <p class="mt-1 break-all text-sm text-surface-500">
+                  {{ user.username }}
+                </p>
+
+              </div>
+
+
+              <span
+                class="shrink-0 inline-flex rounded-full px-3 py-1 text-xs font-medium"
+                [class.bg-primary-50]="user.role === 'ROLE_ADMIN'"
+                [class.text-primary]="user.role === 'ROLE_ADMIN'"
+                [class.bg-surface-100]="user.role !== 'ROLE_ADMIN'"
+                [class.text-surface-600]="user.role !== 'ROLE_ADMIN'">
+
+                {{ user.role === 'ROLE_ADMIN'
+                ? 'Admin'
+                : 'Utilisateur'
+                }}
+
+              </span>
+
+            </div>
+
+
+            <div class="mt-5 space-y-3">
+
+              <div class="flex items-start justify-between gap-4">
+
+                <span class="text-surface-500">
+                  Prénom
+                </span>
+
+                <span class="text-right font-medium text-surface-900">
+                  {{ user.firstName }}
+                </span>
+
+              </div>
+
+
+              <div class="flex items-start justify-between gap-4">
+
+                <span class="text-surface-500">
+                  Nom
+                </span>
+
+                <span class="text-right font-medium text-surface-900">
+                  {{ user.lastName }}
+                </span>
+
+              </div>
+
+
+              <div class="flex items-start justify-between gap-4">
+
+                <span class="text-surface-500">
+                  Email
+                </span>
+
+                <span class="max-w-[65%] break-all text-right text-surface-700">
+                  {{ user.username }}
+                </span>
+
+              </div>
+
+            </div>
+
+
+            <div
+              class="mt-5 border-t border-surface-200 pt-4">
+
+              <div class="flex flex-col gap-2">
+
+                <button
+                  pButton
+                  type="button"
+                  severity="secondary"
+                  [outlined]="true"
+                  class="w-full"
+                  [routerLink]="['/user', user.id, 'edit']">
+                  Modifier
+                </button>
+
+
+                @if (user.role !== 'ROLE_ADMIN') {
+
+                  <button
+                    pButton
+                    type="button"
+                    [outlined]="true"
+                    class="w-full"
+                    (click)="makeAdmin(user.id)">
+                    Rendre administrateur
+                  </button>
+
+                }
+
+
+                <button
+                  pButton
+                  type="button"
+                  severity="danger"
+                  [outlined]="true"
+                  class="w-full"
+                  (click)="deleteUser(user.id)">
+                  Supprimer
+                </button>
+
+              </div>
+
+            </div>
+
+          </article>
+
+        }
+
+      </div>
+
+
+      <div
+        class="hidden overflow-x-auto rounded-2xl border border-surface-200 bg-surface-0 shadow-sm md:block">
+
+        <table
+          mat-table
+          [dataSource]="users"
+          class="w-full min-w-[900px]">
+
+
+          <ng-container matColumnDef="firstName">
+
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="font-semibold text-surface-700">
+              Prénom
+            </th>
+
+            <td
+              mat-cell
+              *matCellDef="let user"
+              class="text-surface-700">
+              {{ user.firstName }}
+            </td>
+
+          </ng-container>
+
+
+          <ng-container matColumnDef="lastName">
+
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="font-semibold text-surface-700">
+              Nom
+            </th>
+
+            <td
+              mat-cell
+              *matCellDef="let user"
+              class="text-surface-700">
+              {{ user.lastName }}
+            </td>
+
+          </ng-container>
+
+
+          <ng-container matColumnDef="username">
+
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="font-semibold text-surface-700">
+              Email
+            </th>
+
+            <td
+              mat-cell
+              *matCellDef="let user"
+              class="text-surface-600">
+              {{ user.username }}
+            </td>
+
+          </ng-container>
+
+
+          <ng-container matColumnDef="role">
+
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="font-semibold text-surface-700">
+              Rôle
+            </th>
+
+            <td
+              mat-cell
+              *matCellDef="let user">
+
+              <span
+                class="inline-flex rounded-full px-3 py-1 text-xs font-medium"
+                [class.bg-primary-50]="user.role === 'ROLE_ADMIN'"
+                [class.text-primary]="user.role === 'ROLE_ADMIN'"
+                [class.bg-surface-100]="user.role !== 'ROLE_ADMIN'"
+                [class.text-surface-600]="user.role !== 'ROLE_ADMIN'">
+
+                {{ user.role === 'ROLE_ADMIN'
+                ? 'Admin'
+                : 'Utilisateur'
+                }}
+
+              </span>
+
+            </td>
+
+          </ng-container>
+
+
+          <ng-container matColumnDef="actions">
+
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="text-center font-semibold text-surface-700">
+              Actions
+            </th>
+
+            <td
+              mat-cell
+              *matCellDef="let user">
+
+              <div class="flex flex-wrap justify-center gap-2">
+
+                <button
+                  pButton
+                  type="button"
+                  severity="secondary"
+                  [outlined]="true"
+                  [routerLink]="['/user', user.id, 'edit']">
+                  Modifier
+                </button>
+
+
+                <button
+                  pButton
+                  type="button"
+                  severity="danger"
+                  [outlined]="true"
+                  (click)="deleteUser(user.id)">
+                  Supprimer
+                </button>
+
+
+                @if (user.role !== 'ROLE_ADMIN') {
+
+                  <button
+                    pButton
+                    type="button"
+                    [outlined]="true"
+                    (click)="makeAdmin(user.id)">
+                    Rendre administrateur
+                  </button>
+
+                }
+
+              </div>
+
+            </td>
+
+          </ng-container>
+
+
+          <tr
+            mat-header-row
+            *matHeaderRowDef="displayedColumns"
+            class="bg-surface-50">
+          </tr>
+
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns;"
+            class="transition hover:bg-surface-50">
+          </tr>
+
+        </table>
+
+      </div>
+
+    }
+
+  }
+
+</section>

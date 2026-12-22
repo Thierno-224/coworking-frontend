@@ -1,0 +1,140 @@
+<section
+  class="flex min-h-screen flex-col items-center justify-center bg-surface-50 px-4 py-10">
+
+
+
+  <p-card
+    class="w-full max-w-md"
+    header="Modifier un utilisateur"
+    subheader="Mettez à jour les informations du compte">
+
+    <form
+      [formGroup]="updateUserForm"
+      (ngSubmit)="onSubmit()"
+      class="mt-4 flex flex-col gap-5">
+
+      <!-- PRENOM -->
+      <div class="flex flex-col gap-2">
+
+        <label
+          for="firstName"
+          class="font-medium">
+          Prénom
+        </label>
+
+        <input
+          pInputText
+          id="firstName"
+          type="text"
+          formControlName="firstName"
+          class="w-full"
+        >
+
+        @if (
+          updateUserForm.controls.firstName.invalid &&
+          updateUserForm.controls.firstName.touched
+          ) {
+          <small class="text-red-500">
+            Le prénom est obligatoire.
+          </small>
+        }
+
+      </div>
+
+
+      <!-- NOM -->
+      <div class="flex flex-col gap-2">
+
+        <label
+          for="lastName"
+          class="font-medium">
+          Nom
+        </label>
+
+        <input
+          pInputText
+          id="lastName"
+          type="text"
+          formControlName="lastName"
+          class="w-full"
+        >
+
+        @if (
+          updateUserForm.controls.lastName.invalid &&
+          updateUserForm.controls.lastName.touched
+          ) {
+          <small class="text-red-500">
+            Le nom est obligatoire.
+          </small>
+        }
+
+      </div>
+
+
+      <!-- EMAIL -->
+      <div class="flex flex-col gap-2">
+
+        <label
+          for="username"
+          class="font-medium">
+          Email
+        </label>
+
+        <input
+          pInputText
+          id="username"
+          type="email"
+          formControlName="username"
+          class="w-full"
+        >
+
+        @if (
+          updateUserForm.controls.username.invalid &&
+          updateUserForm.controls.username.touched
+          ) {
+
+          @if (updateUserForm.controls.username.hasError('required')) {
+            <small class="text-red-500">
+              L'email est obligatoire.
+            </small>
+          }
+
+          @if (updateUserForm.controls.username.hasError('email')) {
+            <small class="text-red-500">
+              Veuillez saisir une adresse email valide.
+            </small>
+          }
+
+        }
+
+      </div>
+
+
+      <!-- ACTIONS -->
+      <div class="flex gap-3">
+
+        <button
+          pButton
+          type="button"
+          severity="secondary"
+          [outlined]="true"
+          class="flex-1"
+          routerLink="/user">
+          Annuler
+        </button>
+
+        <button
+          pButton
+          type="submit"
+          class="flex-1"
+          [disabled]="updateUserForm.invalid">
+          Enregistrer
+        </button>
+
+      </div>
+
+    </form>
+
+  </p-card>
+
+</section>

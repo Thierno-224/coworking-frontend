@@ -1,0 +1,126 @@
+<div class="flex min-h-screen items-center justify-center px-4">
+
+  <p-card
+    class="w-full max-w-md"
+    header="Connexion"
+    subheader="Connectez-vous pour accéder à votre compte">
+
+    <form
+      [formGroup]="loginForm"
+      (ngSubmit)="onSubmit()"
+      class="mt-8 space-y-8">
+
+      <div class="flex flex-col gap-2">
+
+        <label
+          for="username"
+          class="font-medium">
+          Email
+        </label>
+
+        <input
+          pInputText
+          id="username"
+          type="email"
+          formControlName="username"
+          class="w-full"
+        >
+
+        @if (
+          loginForm.controls.username.invalid &&
+          loginForm.controls.username.touched
+          ) {
+
+          @if (loginForm.controls.username.hasError('required')) {
+            <small class="text-red-500">
+              L'email est obligatoire.
+            </small>
+          }
+
+          @if (loginForm.controls.username.hasError('email')) {
+            <small class="text-red-500">
+              Veuillez saisir une adresse email valide.
+            </small>
+          }
+
+        }
+
+      </div>
+
+      <div class="flex flex-col gap-2">
+
+        <div class="flex items-center justify-between">
+
+          <label
+            for="password"
+            class="font-medium">
+            Mot de passe
+          </label>
+
+        </div>
+
+        <p-password
+          inputId="password"
+          formControlName="password"
+          [feedback]="false"
+          [toggleMask]="true"
+
+          inputStyleClass="w-full">
+        </p-password>
+
+        @if (
+          loginForm.controls.password.invalid &&
+          loginForm.controls.password.touched
+          ) {
+          <small class="text-red-500">
+            Le mot de passe est obligatoire.
+          </small>
+        }
+
+      </div>
+
+      @if (errorMessage) {
+        <p class="text-center text-sm text-red-500">
+          {{ errorMessage }}
+        </p>
+      }
+
+      <button
+        pButton
+        type="submit"
+        class="w-full"
+        [disabled]="loginForm.invalid">
+
+        Se connecter
+
+      </button>
+
+    </form>
+
+    <ng-template #footer>
+
+      <div class="flex flex-col gap-4">
+
+
+        <div class="mt-2 text-center text-sm text-surface-500">
+
+          Vous n'avez pas de compte ?
+
+          <button
+            pButton
+            type="button"
+            variant="link"
+            class="p-0"
+            routerLink="/auth/register">
+            S'inscrire
+          </button>
+
+        </div>
+
+      </div>
+
+    </ng-template>
+
+  </p-card>
+
+</div>

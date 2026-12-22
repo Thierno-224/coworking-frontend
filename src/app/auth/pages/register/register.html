@@ -1,0 +1,210 @@
+<section
+  class="flex min-h-screen flex-col items-center justify-center bg-surface-50 px-4 py-10">
+
+  <p-card
+    class="w-full max-w-lg"
+    header="Créer un compte"
+    subheader="Renseignez vos informations pour vous inscrire">
+
+    <form
+      [formGroup]="registerForm"
+      (ngSubmit)="onSubmit()"
+      class="mt-4 flex flex-col gap-5">
+
+
+      <!-- PRENOM -->
+      <div class="flex flex-col gap-2">
+
+        <label
+          for="firstName"
+          class="font-medium">
+          Prénom
+        </label>
+
+        <input
+          pInputText
+          id="firstName"
+          type="text"
+          formControlName="firstName"
+          placeholder="Votre prénom"
+          class="w-full"
+        >
+
+        @if (
+          registerForm.controls.firstName.invalid &&
+          registerForm.controls.firstName.touched
+          ) {
+          <small class="text-red-500">
+            Le prénom est obligatoire.
+          </small>
+        }
+
+      </div>
+
+
+      <!-- NOM -->
+      <div class="flex flex-col gap-2">
+
+        <label
+          for="lastName"
+          class="font-medium">
+          Nom
+        </label>
+
+        <input
+          pInputText
+          id="lastName"
+          type="text"
+          formControlName="lastName"
+          placeholder="Votre nom"
+          class="w-full"
+        >
+
+        @if (
+          registerForm.controls.lastName.invalid &&
+          registerForm.controls.lastName.touched
+          ) {
+          <small class="text-red-500">
+            Le nom est obligatoire.
+          </small>
+        }
+
+      </div>
+
+
+      <!-- EMAIL -->
+      <div class="flex flex-col gap-2">
+
+        <label
+          for="username"
+          class="font-medium">
+          Email
+        </label>
+
+        <input
+          pInputText
+          id="username"
+          type="email"
+          formControlName="username"
+          placeholder="exemple@email.com"
+          class="w-full"
+        >
+
+        @if (
+          registerForm.controls.username.invalid &&
+          registerForm.controls.username.touched
+          ) {
+
+          @if (registerForm.controls.username.hasError('required')) {
+            <small class="text-red-500">
+              L'email est obligatoire.
+            </small>
+          }
+
+          @if (registerForm.controls.username.hasError('email')) {
+            <small class="text-red-500">
+              Veuillez saisir une adresse email valide.
+            </small>
+          }
+
+        }
+
+      </div>
+
+
+      <!-- MOT DE PASSE -->
+      <div class="flex flex-col gap-2">
+
+        <label
+          for="password"
+          class="font-medium">
+          Mot de passe
+        </label>
+
+        <p-password
+          inputId="password"
+          formControlName="password"
+          [feedback]="false"
+          [toggleMask]="true"
+          styleClass="w-full"
+          inputStyleClass="w-full">
+        </p-password>
+
+        @if (
+          registerForm.controls.password.invalid &&
+          registerForm.controls.password.touched
+          ) {
+
+          @if (registerForm.controls.password.hasError('required')) {
+            <small class="text-red-500">
+              Le mot de passe est obligatoire.
+            </small>
+          }
+
+          @if (registerForm.controls.password.hasError('minlength')) {
+            <small class="text-red-500">
+              Le mot de passe doit contenir au moins 8 caractères.
+            </small>
+          }
+
+        }
+
+      </div>
+
+
+      <!-- ERREUR BACKEND -->
+      @if (errorMessage) {
+        <p class="text-center text-sm text-red-500">
+          {{ errorMessage }}
+        </p>
+      }
+
+
+      <!-- BOUTON -->
+      <button
+        pButton
+        type="submit"
+        class="w-full"
+        [disabled]="registerForm.invalid">
+
+        Créer mon compte
+
+      </button>
+
+    </form>
+
+
+    <!-- FOOTER -->
+    <ng-template #footer>
+
+      <p class="text-center text-sm text-surface-500">
+
+        Vous avez déjà un compte ?
+
+        <a
+          routerLink="/auth/login"
+          class="font-medium text-primary hover:underline">
+          Se connecter
+        </a>
+
+      </p>
+
+    </ng-template>
+
+  </p-card>
+
+
+  <!-- MESSAGE DE SUCCÈS -->
+  <div class="mt-4 min-h-6 text-center">
+
+    @if (successMessage) {
+
+      <p class="text-sm font-medium text-green-600">
+        {{ successMessage }}
+      </p>
+
+    }
+
+  </div>
+
+</section>

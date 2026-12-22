@@ -1,0 +1,5 @@
+@if (user(); as currentUser) {
+  <app-user-form [initialUser]="currentUser"
+                 (userFormValue)="userUpdate($event)">
+  </app-user-form>
+}

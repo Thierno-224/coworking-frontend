@@ -1,3 +1,4 @@
+import { testProviders } from '../../../../testing/providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { MyReservations } from './my-reservations';
@@ -8,9 +9,9 @@ describe('MyReservations', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MyReservations]
-    })
-    .compileComponents();
+      providers: testProviders,
+      imports: [MyReservations],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(MyReservations);
     component = fixture.componentInstance;

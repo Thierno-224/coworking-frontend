@@ -1,32 +1,19 @@
-<p-card
-  class="block w-full overflow-hidden"
-  (click)="selectRoom()">
-
+<p-card class="block w-full overflow-hidden">
   <ng-template #header>
-
     <div class="relative">
-
-      <img
-        [src]="imageUrl + room().image"
-        [alt]="room().name"
-        class="h-48 w-full object-cover sm:h-52"
-      >
+      <img [src]="room().image" [alt]="room().name" class="h-48 w-full object-cover sm:h-52" />
 
       <p-tag
         class="absolute right-3 top-3"
         [value]="room().available ? 'Disponible' : 'Indisponible'"
-        [severity]="room().available ? 'success' : 'danger'">
+        [severity]="room().available ? 'success' : 'danger'"
+      >
       </p-tag>
-
     </div>
-
   </ng-template>
 
-
   <div class="flex flex-col gap-4">
-
     <div>
-
       <h2 class="text-lg font-semibold sm:text-xl">
         {{ room().name }}
       </h2>
@@ -34,44 +21,31 @@
       <p class="mt-2 text-sm text-surface-500">
         {{ room().description }}
       </p>
-
     </div>
 
-
     <div class="border-t border-surface-200 pt-4">
-
-      <p class="text-sm text-surface-500">
-        À partir de
-      </p>
+      <p class="text-sm text-surface-500">À partir de</p>
 
       <div class="flex items-end gap-1">
-
         <span class="text-xl font-semibold text-primary sm:text-2xl">
           {{ room().pricePerHour }} €
         </span>
 
-        <span class="text-sm text-surface-500">
-          / heure
-        </span>
-
+        <span class="text-sm text-surface-500"> / heure </span>
       </div>
-
     </div>
-
   </div>
 
-
   <ng-template #footer>
-
     <div class="flex flex-col gap-3 sm:flex-row">
-
       <button
         pButton
         type="button"
         severity="secondary"
         [outlined]="true"
         class="w-full sm:flex-1"
-        (click)="selectRoom()">
+        [routerLink]="['/rooms', room().id]"
+      >
         Voir les détails
       </button>
 
@@ -79,12 +53,11 @@
         pButton
         type="button"
         class="w-full sm:flex-1"
-        [disabled]="!room().available">
+        [routerLink]="['/rooms', room().id, 'reservation']"
+        [disabled]="!room().available"
+      >
         Réserver
       </button>
-
     </div>
-
   </ng-template>
-
 </p-card>

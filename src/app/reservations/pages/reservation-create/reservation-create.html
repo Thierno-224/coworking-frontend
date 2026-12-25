@@ -1,191 +1,111 @@
-<section class="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:py-14">
-
-  <div class="mb-8">
-    <h1 class="text-3xl font-semibold text-surface-900">
-      Réserver cette salle
+<section class="mx-auto max-w-5xl px-5 py-9 sm:px-8 sm:py-12">
+  <a routerLink="/rooms" class="text-sm font-medium text-emerald-800 hover:underline"
+    >← Toutes les salles</a
+  >
+  @if (room(); as space) {
+    <h1 class="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">
+      Réserver la salle {{ space.name }}
     </h1>
-
-    <p class="mt-2 text-surface-500">
-      Choisissez une date pour consulter les créneaux disponibles.
-    </p>
-  </div>
-
-  <div
-    class="rounded-2xl border border-surface-200 bg-surface-0 p-6 shadow-sm sm:p-8">
-
-    <form
-      [formGroup]="dateForm"
-      (ngSubmit)="onSubmit()">
-
-
-      <div class="flex flex-col gap-2">
-
-        <label class="font-medium text-surface-700">
-          Date de réservation
-        </label>
-
-        <mat-form-field
-          appearance="outline"
-          class="w-full">
-
-          <mat-label>Choisir une date</mat-label>
-
+    <p class="mt-2 text-slate-600">Lyon · Du lundi au vendredi, de 8 h à 20 h</p>
+    <div class="mt-8 grid items-start gap-6 md:grid-cols-[1.4fr_1fr]">
+      <fieldset
+        [disabled]="saving()"
+        class="min-w-0 space-y-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7"
+      >
+        <div>
+          <label for="day" class="block font-semibold">Date de réservation</label>
           <input
-            matInput
-            [matDatepicker]="picker"
-            [min]="minDate"
-            [matDatepickerFilter]="dateFilter"
-            formControlName="date"
-          >
-
-          <mat-datepicker-toggle
-            matIconSuffix
-            [for]="picker">
-          </mat-datepicker-toggle>
-
-          <mat-datepicker #picker></mat-datepicker>
-
-        </mat-form-field>
-
-      </div>
-
-
-      @if (slots$ | async; as slots) {
-
-        <div class="mt-8">
-
-          <h2 class="mb-4 text-xl font-semibold text-surface-900">
-            Créneaux disponibles
-          </h2>
-
-          @if (slots.length === 0) {
-
-            <p class="text-surface-500">
-              Aucun créneau disponible pour cette date.
-            </p>
-
+            type="date"
+            id="day"
+            [min]="today"
+            [ngModel]="date()"
+            (ngModelChange)="changeDate($event)"
+          />
+        </div>
+        <div>
+          <h2 class="font-semibold">Créneaux disponibles</h2>
+          @if (availability(); as result) {
+            @if (result.error) {
+              <p role="alert">{{ result.error }}</p>
+            } @else {
+              <div class="mt-3 flex flex-wrap gap-2">
+                @for (slot of result.slots; track slot.startTime) {
+                  <button
+                    type="button"
+                    class="slot"
+                    [attr.aria-pressed]="selected() === slot"
+                    (click)="selectSlot(slot)"
+                  >
+                    {{ slot.startTime.slice(11, 16) }} – {{ slot.endTime.slice(11, 16) }}
+                  </button>
+                } @empty {
+                  <p role="status" class="text-slate-600">Aucun créneau disponible à cette date.</p>
+                }
+              </div>
+            }
           } @else {
-
-            <div class="flex flex-wrap gap-3">
-
-              @for (slot of slots; track slot.startTime) {
-
-                <button
-                  type="button"
-                  (click)="selectSlot(slot)"
-                  class="rounded-xl border border-surface-200
-                         bg-surface-50 px-5 py-3
-                         transition hover:bg-surface-100">
-
-                  <span class="font-medium text-surface-800">
-                    {{ slot.startTime.substring(11, 16) }}
-                    -
-                    {{ slot.endTime.substring(11, 16) }}
-                  </span>
-
-                </button>
-
-              }
-
-            </div>
-
+            <p role="status">Recherche des créneaux…</p>
           }
-
         </div>
-
-      }
-
-      @if (selectedSlot(); as slot) {
-
-        <div class="mt-8 border-t border-surface-200 pt-6">
-
-          <p class="mb-5 text-surface-700">
-            Créneau sélectionné :
-
-            <span class="font-semibold text-surface-900">
-              {{ slot.startTime.substring(11, 16) }}
-              -
-              {{ slot.endTime.substring(11, 16) }}
-            </span>
-          </p>
-
-          <p class="mb-5 text-sm text-surface-500">
-            Choisissez une heure de début et une heure de fin comprises
-            entre {{ slot.startTime.substring(11, 16) }}
-            et {{ slot.endTime.substring(11, 16) }}.
-            La durée minimale d'une réservation est de 1 heure.
-          </p>
-
-          <div class="grid gap-4 sm:grid-cols-2">
-
-            <mat-form-field
-              appearance="outline"
-              class="w-full">
-
-              <mat-label>Heure de début</mat-label>
-
+        @if (selected(); as slot) {
+          <div class="grid grid-cols-2 gap-3">
+            <label for="start" class="font-semibold"
+              >Début
               <input
-                matInput
-                [matTimepicker]="startPicker"
-                formControlName="startTime"
-              >
-
-              <mat-timepicker-toggle
-                matIconSuffix
-                [for]="startPicker">
-              </mat-timepicker-toggle>
-
-              <mat-timepicker #startPicker></mat-timepicker>
-
-            </mat-form-field>
-
-            <mat-form-field
-              appearance="outline"
-              class="w-full">
-
-              <mat-label>Heure de fin</mat-label>
-
+                id="start"
+                type="time"
+                [(ngModel)]="start"
+                [min]="slot.startTime.slice(11, 16)"
+                [max]="slot.endTime.slice(11, 16)"
+              />
+            </label>
+            <label for="end" class="font-semibold"
+              >Fin
               <input
-                matInput
-                [matTimepicker]="endPicker"
-                formControlName="endTime"
-              >
-
-              <mat-timepicker-toggle
-                matIconSuffix
-                [for]="endPicker">
-              </mat-timepicker-toggle>
-
-              <mat-timepicker #endPicker></mat-timepicker>
-
-            </mat-form-field>
-
+                id="end"
+                type="time"
+                [(ngModel)]="end"
+                [min]="slot.startTime.slice(11, 16)"
+                [max]="slot.endTime.slice(11, 16)"
+              />
+            </label>
           </div>
-
-        </div>
-
-      }
-
-      <div class="mt-8 flex flex-col items-center gap-4">
-
-        @if (errorMessage) {
-          <p class="text-center text-sm font-medium text-red-600">
-            {{ errorMessage }}
+          <p class="text-sm text-slate-600" [class.text-red-700]="!valid()">
+            Prévoyez au moins une heure dans le créneau choisi.
           </p>
         }
-
+        @if (error()) {
+          <p role="alert" class="text-red-700">{{ error() }}</p>
+        }
+      </fieldset>
+      <aside
+        class="rounded-2xl border border-emerald-100 bg-emerald-50 p-6 text-emerald-950 sm:p-7"
+      >
+        <h2 class="text-xl font-semibold">Votre réservation</h2>
+        <p class="mt-4 font-medium">{{ space.name }}</p>
+        <p class="mt-1 text-slate-700">{{ date() | date: 'EEEE d MMMM y' }}</p>
+        @if (valid()) {
+          <p class="mt-1">{{ start() }} – {{ end() }} · {{ duration() }} min</p>
+        }
+        <div class="mt-6 flex justify-between border-t border-emerald-200 pt-5 text-sm">
+          <span>Tarif horaire</span><span>{{ space.pricePerHour | currency: 'EUR' }}</span>
+        </div>
+        <p aria-live="polite" class="mt-3 flex items-baseline justify-between font-semibold">
+          Total <span class="text-2xl">{{ valid() ? (total() | currency: 'EUR') : '—' }}</span>
+        </p>
         <button
-          matButton="filled"
-          type="submit"
-          class="reservation-button"
-          [disabled]="dateForm.invalid || !selectedSlot()">
-          Réserver
+          type="button"
+          class="mt-6 min-h-12 w-full rounded-xl bg-emerald-800 px-3 font-semibold text-white hover:bg-emerald-900 disabled:opacity-50"
+          [disabled]="!valid() || saving()"
+          (click)="book()"
+        >
+          {{ saving() ? 'Enregistrement…' : 'Confirmer la réservation' }}
         </button>
-
-      </div>
-
-    </form>
-
-  </div>
-
+      </aside>
+    </div>
+  } @else if (room() === null) {
+    <p role="alert" class="mt-6">Cette salle est introuvable.</p>
+  } @else {
+    <p role="status">Chargement de la salle…</p>
+  }
 </section>

@@ -1,12 +1,21 @@
-<div class="grid grid-cols-1 gap-5 px-4 py-8 sm:grid-cols-2 lg:grid-cols-3">
-
-  @for (room of rooms$ | async; track room.id) {
-
-    <app-room-card
-      [room]="room"
-      (roomSelected)="onRoomSelected($event)">
-    </app-room-card>
-
+<section class="mx-auto max-w-7xl px-5 py-10 sm:px-8">
+  <h1 class="text-3xl font-semibold tracking-tight">Nos salles</h1>
+  <p class="mt-2 mb-7 text-surface-600">Lyon · Du lundi au vendredi de 8 h à 20 h</p>
+  @if (rooms$ | async; as rooms) {
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      @for (room of rooms; track room.id) {
+        <app-room-card [room]="room" />
+      } @empty {
+        <p role="status" class="col-span-full rounded-xl bg-surface-50 p-6">
+          {{
+            failed
+              ? 'Impossible de charger les salles. Veuillez réessayer.'
+              : 'Aucune salle n’est proposée pour le moment.'
+          }}
+        </p>
+      }
+    </div>
+  } @else {
+    <p role="status">Chargement des salles…</p>
   }
-
-</div>
+</section>

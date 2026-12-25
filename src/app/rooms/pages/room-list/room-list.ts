@@ -1,27 +1,23 @@
-import {Component, inject} from '@angular/core';
-import {RoomService} from '../../services/room.service';
-import {Observable} from 'rxjs';
-import {RoomModel} from '../../models/room-model';
-import {AsyncPipe} from '@angular/common';
-import {RoomCard} from '../../components/room-card/room-card';
-import {Router} from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { catchError, of } from 'rxjs';
+import { RoomService } from '../../services/room.service';
+import { RoomCard } from '../../components/room-card/room-card';
 
 @Component({
   selector: 'app-room-list',
-  imports: [
-    AsyncPipe,
-    RoomCard,
-  ],
+  imports: [AsyncPipe, RoomCard],
   templateUrl: './room-list.html',
   styleUrl: './room-list.css',
-  standalone: true
 })
 export class RoomList {
-  private roomService : RoomService = inject(RoomService);
-  rooms$ : Observable<RoomModel[]> = this.roomService.getAllRoom();
-
-  private router : Router = inject(Router);
-   onRoomSelected(room: RoomModel) {
-    void this.router.navigate(["/rooms", room.id]);
-  }
+  protected failed = false;
+  protected readonly rooms$ = inject(RoomService)
+    .getAllRoom()
+    .pipe(
+      catchError(() => {
+        this.failed = true;
+        return of([]);
+      }),
+    );
 }

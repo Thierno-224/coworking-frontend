@@ -1,21 +1,31 @@
-import {Component, inject} from '@angular/core';
-import {AsyncPipe, CurrencyPipe, DatePipe} from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { AsyncPipe, CurrencyPipe, DatePipe } from '@angular/common';
 
-import {FormControl, ReactiveFormsModule} from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
-import {catchError, combineLatest, debounceTime, distinctUntilChanged, map, of, startWith, switchMap} from 'rxjs';
+import {
+  catchError,
+  combineLatest,
+  debounceTime,
+  distinctUntilChanged,
+  map,
+  of,
+  startWith,
+  switchMap,
+} from 'rxjs';
 
-import {MatTableModule} from '@angular/material/table';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatInputModule} from '@angular/material/input';
-import {MatDatepickerModule} from '@angular/material/datepicker';
-import {MatNativeDateModule} from '@angular/material/core';
-import {MatButtonModule} from '@angular/material/button';
+import { MatTableModule } from '@angular/material/table';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
+import { MatButtonModule } from '@angular/material/button';
 
-import {ReservationService} from '../../services/reservationService';
+import { ReservationService } from '../../services/reservationService';
 
 @Component({
   selector: 'app-reservation-list',
+  providers: [{ provide: MAT_DATE_LOCALE, useValue: 'fr-FR' }],
 
   imports: [
     AsyncPipe,
@@ -27,14 +37,13 @@ import {ReservationService} from '../../services/reservationService';
     MatInputModule,
     MatDatepickerModule,
     MatNativeDateModule,
-    MatButtonModule
+    MatButtonModule,
   ],
 
   templateUrl: './reservation-list.html',
-  styleUrl: './reservation-list.css'
+  styleUrl: './reservation-list.css',
 })
 export class ReservationList {
-
   private reservationService = inject(ReservationService);
 
   errorMessage = '';
@@ -42,107 +51,75 @@ export class ReservationList {
   dateControl = new FormControl<Date | null>(null);
 
   referenceControl = new FormControl('', {
-    nonNullable: true
+    nonNullable: true,
   });
 
   private date$ = this.dateControl.valueChanges.pipe(
-
     startWith(this.dateControl.value),
 
-    map(date => {
-
+    map((date) => {
       if (!date) {
         return '';
       }
 
       const year = date.getFullYear();
 
-      const month = String(
-        date.getMonth() + 1
-      ).padStart(2, '0');
+      const month = String(date.getMonth() + 1).padStart(2, '0');
 
-      const day = String(
-        date.getDate()
-      ).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
 
       return `${year}-${month}-${day}`;
     }),
 
-    distinctUntilChanged()
+    distinctUntilChanged(),
   );
 
-
   private reference$ = this.referenceControl.valueChanges.pipe(
-
     startWith(this.referenceControl.value),
 
     debounceTime(300),
 
-    map(reference => reference.trim()),
+    map((reference) => reference.trim()),
 
-    distinctUntilChanged()
+    distinctUntilChanged(),
   );
 
-
-  reservations$ = combineLatest([
-    this.date$,
-    this.reference$
-  ]).pipe(
-
+  reservations$ = combineLatest([this.date$, this.reference$]).pipe(
     switchMap(([date, reference]) => {
-
       this.errorMessage = '';
 
       if (reference) {
+        return this.reservationService.getReservationByReference(reference).pipe(
+          map((reservation) => [reservation]),
 
-        return this.reservationService
-          .getReservationByReference(reference)
-          .pipe(
+          catchError((error) => {
+            this.errorMessage =
+              error.error?.message ?? 'Aucune réservation trouvée avec cette référence';
 
-            map(reservation => [reservation]),
-
-            catchError(error => {
-
-              this.errorMessage =
-                error.error?.message
-                ?? 'Aucune réservation trouvée avec cette référence';
-
-              return of([]);
-            })
-          );
+            return of([]);
+          }),
+        );
       }
 
       if (date) {
-
-        return this.reservationService
-          .getReservationByDate(date)
-          .pipe(
-
-            catchError(error => {
-
-              this.errorMessage =
-                error.error?.message
-                ?? 'Aucune réservation trouvée pour cette date';
-
-              return of([]);
-            })
-          );
-      }
-
-      return this.reservationService
-        .getALLReservation()
-        .pipe(
-
-          catchError(error => {
-
+        return this.reservationService.getReservationByDate(date).pipe(
+          catchError((error) => {
             this.errorMessage =
-              error.error?.message
-              ?? 'Impossible de charger les réservations';
+              error.error?.message ?? 'Aucune réservation trouvée pour cette date';
 
             return of([]);
-          })
+          }),
         );
-    })
+      }
+
+      return this.reservationService.getALLReservation().pipe(
+        catchError((error) => {
+          this.errorMessage = error.error?.message ?? 'Impossible de charger les réservations';
+
+          return of([]);
+        }),
+      );
+    }),
   );
 
   displayedColumns: string[] = [
@@ -152,12 +129,10 @@ export class ReservationList {
     'startTime',
     'endTime',
     'status',
-    'price'
+    'price',
   ];
 
-
   resetFilters(): void {
-
     this.errorMessage = '';
 
     this.dateControl.setValue(null);

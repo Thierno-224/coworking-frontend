@@ -1,12 +1,8 @@
-import {CanActivateFn, Router} from '@angular/router';
-import {inject} from '@angular/core';
-import {AuthService} from '../../auth/services/auth-service';
+import { CanActivateFn, Router } from '@angular/router';
+import { inject } from '@angular/core';
+import { AuthService } from '../../auth/services/auth-service';
 
-export const AdminGuards : CanActivateFn = () => {
-  const authService = inject(AuthService);
-  const router = inject(Router);
-  if (authService.isAdmin()) {
-    return true;
-  }
-  return router.createUrlTree(["/rooms"]);
-}
+export const AdminGuards: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  return (!!auth.getToken() && auth.isAdmin()) || inject(Router).createUrlTree(['/rooms']);
+};

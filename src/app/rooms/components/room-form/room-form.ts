@@ -5,7 +5,6 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
-import { InputNumberModule } from 'primeng/inputnumber';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 
 @Component({
@@ -16,7 +15,6 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
     ButtonModule,
     InputTextModule,
     TextareaModule,
-    InputNumberModule,
     ToggleSwitchModule,
   ],
   templateUrl: './room-form.html',

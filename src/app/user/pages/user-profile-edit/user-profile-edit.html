@@ -1,5 +1,8 @@
 @if (user(); as currentUser) {
-  <app-user-form [initialUser]="currentUser"
-                 (userFormValue)="userUpdate($event)">
+  <app-user-form
+    cancelUrl="/user/me"
+    [initialUser]="currentUser"
+    (userFormValue)="userUpdate($event)"
+  >
   </app-user-form>
 }

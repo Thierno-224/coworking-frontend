@@ -1,10 +1,10 @@
 export interface RoomModel {
-  id : number;
-  name : string;
-  description : string;
-  pricePerHour : number;
-  available : boolean;
-  image : string
+  id: number;
+  name: string;
+  description: string;
+  pricePerHour: number;
+  available: boolean;
+  image: string;
 }
 
 export interface RoomWriteModel {
@@ -12,5 +12,4 @@ export interface RoomWriteModel {
   description: string;
   pricePerMinutes: number;
   available: boolean;
-  image: string;
 }

@@ -1,14 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import {Router, RouterLink} from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
-import {AuthService} from '../../services/auth-service';
-import {JsonPipe} from '@angular/common';
-
+import { AuthService } from '../../services/auth-service';
 
 @Component({
   selector: 'app-register',
@@ -21,10 +19,9 @@ import {JsonPipe} from '@angular/common';
     CardModule,
     RouterLink,
   ],
-  templateUrl: './register.html'
+  templateUrl: './register.html',
 })
 export class Register {
-
   private formBuilder = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
@@ -36,7 +33,7 @@ export class Register {
     firstName: ['', Validators.required],
     lastName: ['', Validators.required],
     username: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]]
+    password: ['', [Validators.required, Validators.minLength(8)]],
   });
 
   onSubmit(): void {
@@ -47,19 +44,14 @@ export class Register {
 
     this.authService.register(this.registerForm.getRawValue()).subscribe({
       next: () => {
-        this.successMessage =
-          'Votre compte a bien été créé. Redirection vers la connexion...';
+        this.successMessage = 'Votre compte a bien été créé. Redirection vers la connexion...';
         setTimeout(() => {
           void this.router.navigate(['/auth/login']);
         }, 2000);
       },
       error: () => {
         this.errorMessage = 'Erreur lors de la création du compte.';
-      }
+      },
     });
   }
 }
-
-
-
-

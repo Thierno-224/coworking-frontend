@@ -1,0 +1,27 @@
+input,
+.slot {
+  border: 1px solid #cbd5e1;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.65rem;
+  font-weight: 500;
+  color: #172f32;
+}
+input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 0.55rem;
+}
+.slot[aria-pressed='true'],
+.slot:hover {
+  background: #d1fae5;
+  border-color: #047857;
+  color: #065f46;
+}
+button:enabled {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid #047857;
+  outline-offset: 3px;
+}

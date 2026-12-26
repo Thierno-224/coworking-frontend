@@ -1,13 +1,11 @@
-import {Component, effect, inject, input, output} from '@angular/core';
-import {FormBuilder, FormGroup,ReactiveFormsModule, Validators} from "@angular/forms";
-import {RoomModel, RoomWriteModel} from '../../models/room-model';
-import {InputTextModule} from 'primeng/inputtext';
-import {TextareaModule} from 'primeng/textarea';
-import {CardModule} from 'primeng/card';
-import {ButtonModule} from 'primeng/button';
-import {InputNumberModule} from 'primeng/inputnumber';
-import {ToggleSwitchModule} from 'primeng/toggleswitch';
-
+import { Component, effect, inject, input, output } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RoomModel, RoomWriteModel } from '../../models/room-model';
+import { InputTextModule } from 'primeng/inputtext';
+import { TextareaModule } from 'primeng/textarea';
+import { CardModule } from 'primeng/card';
+import { ButtonModule } from 'primeng/button';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
 
 @Component({
   selector: 'app-room-form',
@@ -17,14 +15,12 @@ import {ToggleSwitchModule} from 'primeng/toggleswitch';
     ButtonModule,
     InputTextModule,
     TextareaModule,
-    InputNumberModule,
-    ToggleSwitchModule
+    ToggleSwitchModule,
   ],
   templateUrl: './room-form.html',
   styleUrl: './room-form.css',
 })
 export class RoomForm {
-
   formValue = output<{
     room: RoomWriteModel;
     image: File | null;
@@ -36,12 +32,11 @@ export class RoomForm {
 
   selectedImage: File | null = null;
 
-  roomForm : FormGroup = this.formBuilder.group({
-
-    name : ['', [Validators.required]],
-    description : ['', Validators.required],
-    pricePerMinutes : [null, [Validators.min(0.1), Validators.required]],
-    available : [true]
+  roomForm: FormGroup = this.formBuilder.group({
+    name: ['', [Validators.required]],
+    description: ['', Validators.required],
+    pricePerMinutes: [null, [Validators.min(0.1), Validators.required]],
+    available: [true],
   });
   constructor() {
     effect(() => {
@@ -51,22 +46,21 @@ export class RoomForm {
       }
       this.roomForm.patchValue({
         name: room.name,
-        description : room.description,
-        pricePerMinutes: room.pricePerHour / 60,
-        available : room.available,
-      })
+        description: room.description,
+        pricePerMinutes: Number((room.pricePerHour / 60).toFixed(2)),
+        available: room.available,
+      });
     });
   }
 
-  onFormValue() : void {
-
+  onFormValue(): void {
     if (this.roomForm.invalid) {
       this.roomForm.markAllAsTouched();
       return;
     }
     this.formValue.emit({
       room: this.roomForm.getRawValue(),
-      image: this.selectedImage
+      image: this.selectedImage,
     });
   }
   onImageSelected(event: Event): void {

@@ -1,162 +1,92 @@
-<main>
-  <section class="bg-surface-50">
+<section class="bg-surface-50">
+  <div class="mx-auto flex min-h-[600px] max-w-7xl items-center px-6 py-16">
+    <div class="max-w-3xl">
+      <div
+        class="mb-6 inline-flex rounded-full bg-primary-50 px-4 py-2 text-sm font-medium text-emerald-800"
+      >
+        Lyon · Du lundi au vendredi de 8 h à 20 h
+      </div>
 
-    <div
-      class="mx-auto flex min-h-[600px] max-w-7xl items-center px-6 py-16">
+      <h1 class="text-4xl font-bold tracking-tight text-surface-900 md:text-5xl lg:text-6xl">
+        Trouvez l'espace idéal pour
+        <span class="text-emerald-800"> travailler. </span>
+      </h1>
 
-      <div class="max-w-3xl">
+      <p class="mt-6 max-w-2xl text-lg leading-8 text-surface-600">
+        Découvrez nos espaces de coworking et réservez facilement une salle adaptée à vos réunions,
+        projets et journées de travail.
+      </p>
 
-        <div
-          class="mb-6 inline-flex rounded-full bg-primary-50 px-4 py-2 text-sm font-medium text-primary">
-          Votre espace de travail
-        </div>
-
-        <h1
-          class="text-4xl font-bold tracking-tight text-surface-900 md:text-5xl lg:text-6xl">
-
-          Trouvez l'espace idéal pour
-          <span class="text-primary">
-            travailler.
-          </span>
-
-        </h1>
-
-        <p
-          class="mt-6 max-w-2xl text-lg leading-8 text-surface-600">
-
-          Découvrez nos espaces de coworking et réservez facilement
-          une salle adaptée à vos réunions, projets et journées de travail.
-
-        </p>
-
-        <div class="mt-8 flex flex-wrap gap-4">
-
+      <div class="mt-8 flex flex-wrap gap-4">
+        <button pButton type="button" routerLink="/rooms">Découvrir les salles</button>
+        @if (isAdmin()) {
+          <button pButton type="button" severity="secondary" [outlined]="true" routerLink="/create">
+            Ajouter une salle
+          </button>
+          <button pButton type="button" severity="secondary" [outlined]="true" routerLink="/user">
+            Voir les utilisateurs
+          </button>
           <button
             pButton
             type="button"
-            routerLink="/rooms">
-
-            Découvrir les salles
+            severity="secondary"
+            [outlined]="true"
+            routerLink="/reservations"
+          >
+            Voir les réservations
           </button>
-          @if (isAdmin()) {
-            <button
-              pButton
-              type="button"
-              severity="secondary"
-              [outlined]="true"
-              routerLink="/create">
-              Ajouter une salle
-            </button>
-            <button
-              pButton
-              type="button"
-              severity="secondary"
-              [outlined]="true"
-              routerLink="/user">
-              Voir les utilisateurs
-            </button>
-            <button
-              pButton
-              type="button"
-              severity="secondary"
-              [outlined]="true"
-              routerLink="/reservations">
-              Voir les Les réservations
-            </button>
-
-          }
-
-        </div>
-
+        }
       </div>
-
     </div>
+  </div>
+</section>
 
-  </section>
+<!-- POURQUOI UTILISER L'APPLICATION -->
+<section class="mx-auto max-w-7xl px-6 py-20">
+  <div class="text-center">
+    <h2 class="text-3xl font-semibold">Trouvez votre espace en quelques clics</h2>
 
+    <p class="mt-3 text-surface-500">Une réservation simple, rapide et adaptée à vos besoins.</p>
+  </div>
 
-  <!-- POURQUOI UTILISER L'APPLICATION -->
-  <section class="mx-auto max-w-7xl px-6 py-20">
+  <div class="mt-12 grid gap-6 md:grid-cols-3">
+    <!-- CARD 1 -->
+    <p-card>
+      <div class="text-center">
+        <span class="font-semibold text-emerald-800">01</span>
 
-    <div class="text-center">
+        <h3 class="mt-4 text-lg font-semibold">Trouvez une salle</h3>
 
-      <h2 class="text-3xl font-semibold">
-        Trouvez votre espace en quelques clics
-      </h2>
+        <p class="mt-2 text-sm leading-6 text-surface-500">
+          Consultez les espaces disponibles et trouvez celui qui correspond à vos besoins.
+        </p>
+      </div>
+    </p-card>
 
-      <p class="mt-3 text-surface-500">
-        Une réservation simple, rapide et adaptée à vos besoins.
-      </p>
+    <!-- CARD 2 -->
+    <p-card>
+      <div class="text-center">
+        <span class="font-semibold text-emerald-800">02</span>
 
-    </div>
+        <h3 class="mt-4 text-lg font-semibold">Choisissez un créneau</h3>
 
+        <p class="mt-2 text-sm leading-6 text-surface-500">
+          Vérifiez les horaires disponibles, la durée et le prix avant de confirmer.
+        </p>
+      </div>
+    </p-card>
 
-    <div class="mt-12 grid gap-6 md:grid-cols-3">
+    <!-- CARD 3 -->
+    <p-card>
+      <div class="text-center">
+        <span class="font-semibold text-emerald-800">03</span>
 
-      <!-- CARD 1 -->
-      <p-card>
+        <h3 class="mt-4 text-lg font-semibold">Retrouvez votre réservation</h3>
 
-        <div class="text-center">
-
-          <i class="pi pi-search text-3xl text-primary"></i>
-
-          <h3 class="mt-4 text-lg font-semibold">
-            Trouvez une salle
-          </h3>
-
-          <p class="mt-2 text-sm leading-6 text-surface-500">
-            Consultez les espaces disponibles et trouvez celui
-            qui correspond à vos besoins.
-          </p>
-
-        </div>
-
-      </p-card>
-
-
-      <!-- CARD 2 -->
-      <p-card>
-
-        <div class="text-center">
-
-          <i class="pi pi-calendar text-3xl text-primary"></i>
-
-          <h3 class="mt-4 text-lg font-semibold">
-            Réservez facilement
-          </h3>
-
-          <p class="mt-2 text-sm leading-6 text-surface-500">
-            Sélectionnez votre salle et réservez votre créneau
-            directement depuis l'application.
-          </p>
-
-        </div>
-
-      </p-card>
-
-
-      <!-- CARD 3 -->
-      <p-card>
-
-        <div class="text-center">
-
-          <i class="pi pi-check-circle text-3xl text-primary"></i>
-
-          <h3 class="mt-4 text-lg font-semibold">
-            Travaillez sereinement
-          </h3>
-
-          <p class="mt-2 text-sm leading-6 text-surface-500">
-            Votre espace est réservé. Il ne vous reste plus
-            qu'à vous installer et travailler.
-          </p>
-
-        </div>
-
-      </p-card>
-
-    </div>
-
-  </section>
-
-</main>
+        <p class="mt-2 text-sm leading-6 text-surface-500">
+          Consultez la référence, les horaires et le prix dans « Mes réservations ».
+        </p>
+      </div>
+    </p-card>
+  </div>
+</section>

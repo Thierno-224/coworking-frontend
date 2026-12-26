@@ -1,19 +1,31 @@
-import {HttpInterceptorFn} from '@angular/common/http';
+import { inject } from '@angular/core';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { tap } from 'rxjs';
+import { AuthService } from '../../auth/services/auth-service';
+import { environment } from '../../../environment/environment.dev';
 
-export const authInterceptor : HttpInterceptorFn = (req, next) => {
-
-  const token = localStorage.getItem('auth_token');
-
-  if (!token) {
-    return next(req)
+export const authInterceptor: HttpInterceptorFn = (request, next) => {
+  const api = environment.apiUrl;
+  if (!request.url.startsWith(api + '/') || request.url.startsWith(api + '/auth/')) {
+    return next(request);
   }
 
-  const authenticatedRequest = req.clone({
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  const token = auth.getToken();
+  const outgoing = token
+    ? request.clone({ setHeaders: { Authorization: 'Bearer ' + token } })
+    : request;
 
-    setHeaders : {
-      Authorization : `Bearer ${token}`
-    }
-  });
-
-  return next(authenticatedRequest);
-}
+  return next(outgoing).pipe(
+    tap({
+      error: (error: HttpErrorResponse) => {
+        if (error.status === 401 && auth.getToken() === token) {
+          auth.logout();
+          void router.navigate(['/auth/login'], { queryParams: { returnUrl: router.url } });
+        }
+      },
+    }),
+  );
+};

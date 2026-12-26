@@ -1,83 +1,65 @@
-import {inject, Injectable, signal} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {environment} from '../../../environment/environment.dev';
-import {Observable, tap, timestamp} from 'rxjs';
-import {LoginResponse} from '../model/login-response';
-import {LoginRequest} from '../model/login-request';
-import {JwtPayloadModel} from '../model/jwt-payload-model';
-import {RegisterRequest} from '../model/registerRequest';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap } from 'rxjs';
+import { environment } from '../../../environment/environment.dev';
+import { LoginResponse } from '../model/login-response';
+import { LoginRequest } from '../model/login-request';
+import { RegisterRequest } from '../model/registerRequest';
+import { JwtPayloadModel } from '../model/jwt-payload-model';
 
-@Injectable({
-  providedIn : 'root'
-})
+const TOKEN_KEY = 'auth_token';
 
+// Indications pour l'interface uniquement. Les droits restent contrôlés par l'API.
+function readSession(token: string | null) {
+  if (!token) return null;
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const payload: JwtPayloadModel = JSON.parse(
+      atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')),
+    );
+    if (!Number.isFinite(payload.exp) || payload.exp * 1000 <= Date.now()) return null;
+    return { token, role: payload.role, expiresAt: payload.exp * 1000 };
+  } catch {
+    return null;
+  }
+}
+
+@Injectable({ providedIn: 'root' })
 export class AuthService {
-  private http = inject(HttpClient);
-
-  private apiUrl = environment.apiUrl;
-  private readonly TOKEN_KEY = 'auth_token';
-  private connected = signal(false);
-  private admin = signal(false);
-  isAdmin = this.admin.asReadonly();
-  isConnected = this.connected.asReadonly();
-
-  login(user : LoginRequest) : Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(`${this.apiUrl}/auth/login`, user).pipe(
-      tap(response => {
-        this.saveToken(response.token);
-        this.initializeAuth();
-      })
-    );
-  }
-
-  register(register: RegisterRequest): Observable<string> {
-    return this.http.post(`${this.apiUrl}/auth/register`, register,
-      { responseType: 'text' }
-    );
-  }
+  private readonly http = inject(HttpClient);
+  private readonly session = signal(readSession(sessionStorage.getItem(TOKEN_KEY)));
+  readonly isAdmin = computed(() => this.session()?.role === 'ROLE_ADMIN');
+  readonly isConnected = computed(() => this.session() !== null);
 
   constructor() {
-    this.initializeAuth();
+    localStorage.removeItem(TOKEN_KEY);
+    if (!this.session()) sessionStorage.removeItem(TOKEN_KEY);
   }
 
-  logout() : void {
-    localStorage.removeItem(this.TOKEN_KEY);
-    this.initializeAuth();
+  login(user: LoginRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${environment.apiUrl}/auth/login`, user).pipe(
+      tap(({ token }) => {
+        const session = readSession(token);
+        if (!session) throw new Error('Session invalide');
+        sessionStorage.setItem(TOKEN_KEY, token);
+        this.session.set(session);
+      }),
+    );
   }
 
-  private saveToken(token: string): void {
-    localStorage.setItem(this.TOKEN_KEY, token);
+  register(user: RegisterRequest): Observable<string> {
+    return this.http.post(`${environment.apiUrl}/auth/register`, user, { responseType: 'text' });
   }
 
   getToken(): string | null {
-    return localStorage.getItem(this.TOKEN_KEY);
+    const session = this.session();
+    if (session && session.expiresAt <= Date.now()) this.logout();
+    return this.session()?.token ?? null;
   }
 
-  private decodeToken(token: string): JwtPayloadModel {
-    const payload = token.split('.')[1];
-
-    const decodedPayload = atob(
-      payload.replace(/-/g, '+').replace(/_/g, '/')
-    );
-
-    return JSON.parse(decodedPayload) as JwtPayloadModel;
-  }
-
-  private initializeAuth() : void {
-    const token = this.getToken();
-    if (!token) {
-      this.connected.set(false);
-      this.admin.set(false);
-      return;
-    }
-    const payload = this.decodeToken(token);
-    if (payload.exp < Date.now() / 1000) {
-      this.logout();
-      return;
-    }
-    if (payload.role === "ROLE_ADMIN") {
-      this.admin.set(true);
-    }
-    this.connected.set(true);
+  logout(): void {
+    sessionStorage.removeItem(TOKEN_KEY);
+    this.session.set(null);
   }
 }

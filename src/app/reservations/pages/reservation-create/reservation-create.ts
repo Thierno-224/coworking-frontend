@@ -1,178 +1,113 @@
-import {Component, inject, input, signal} from '@angular/core';
-import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {AsyncPipe} from '@angular/common';
-import {toObservable} from '@angular/core/rxjs-interop';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { catchError, finalize, map, of, startWith, switchMap } from 'rxjs';
+import { RoomService } from '../../../rooms/services/room.service';
+import { AvailableSlot } from '../../models/available-slot';
+import { ReservationService } from '../../services/reservationService';
 
-import {combineLatest, distinctUntilChanged, filter, map, shareReplay, switchMap, tap} from 'rxjs';
-
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatInputModule} from '@angular/material/input';
-import {MatDatepickerModule} from '@angular/material/datepicker';
-import {MatNativeDateModule} from '@angular/material/core';
-import {MatTimepickerModule} from '@angular/material/timepicker';
-import {MatButtonModule} from '@angular/material/button';
-
-import {ReservationService} from '../../services/reservationService';
-import {AvailableSlot} from '../../models/available-slot';
-
+function minutes(time: string): number {
+  const [hours, minutes] = time.split(':').map(Number);
+  return hours * 60 + minutes;
+}
 
 @Component({
   selector: 'app-reservation-create',
-
-  imports: [
-    ReactiveFormsModule,
-    AsyncPipe,
-    MatFormFieldModule,
-    MatInputModule,
-    MatDatepickerModule,
-    MatNativeDateModule,
-    MatTimepickerModule,
-    MatButtonModule
-  ],
-
+  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink],
   templateUrl: './reservation-create.html',
-  styleUrl: './reservation-create.css'
+  styleUrl: './reservation-create.css',
 })
 export class ReservationCreate {
-
-  private reservationService = inject(ReservationService);
-  private fb = inject(FormBuilder);
-  private snackbar = inject(MatSnackBar);
-
-  id = input.required<number>();
-
-  selectedSlot = signal<AvailableSlot | null>(null);
-
-  private id$ = toObservable(this.id);
-
-  errorMessage = '';
-  successMessage= '';
-
-
-
-
-  dateForm = this.fb.group(
-    {
-      date: [null as Date | null, Validators.required],
-      startTime: [null as Date | null, Validators.required],
-      endTime: [null as Date | null, Validators.required]
-    }
+  private readonly reservations = inject(ReservationService);
+  private readonly rooms = inject(RoomService);
+  private readonly router = inject(Router);
+  readonly id = input.required({ transform: numberAttribute });
+  readonly today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(
+    new Date(),
   );
+  readonly date = signal(this.today);
+  readonly start = signal('');
+  readonly end = signal('');
+  readonly selected = signal<AvailableSlot | null>(null);
+  readonly saving = signal(false);
+  readonly error = signal('');
+  private readonly refresh = signal(0);
 
-
-  private date$ = this.dateForm.controls.date.valueChanges.pipe(
-
-    filter((date): date is Date => date !== null),
-    tap( () => this.selectedSlot.set(null)),
-
-    map(date => {
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const day = String(date.getDate()).padStart(2, '0');
-
-      return `${year}-${month}-${day}`;
-    }),
-
-    distinctUntilChanged()
-  );
-
-
-  slots$ = combineLatest([
-    this.id$,
-    this.date$
-  ]).pipe(
-
-    switchMap(([roomId, date]) =>
-      this.reservationService.getAvailableSlots(roomId, date)
+  readonly room = toSignal(
+    toObservable(this.id).pipe(
+      switchMap((id) => this.rooms.getRoomById(id).pipe(catchError(() => of(null)))),
     ),
-
-    shareReplay(1)
   );
 
+  private readonly query = computed(() => ({
+    id: this.id(),
+    date: this.date(),
+    refresh: this.refresh(),
+  }));
+  readonly availability = toSignal(
+    toObservable(this.query).pipe(
+      switchMap(({ id, date }) => {
+        if (!date || date < this.today)
+          return of({ slots: [] as AvailableSlot[], error: 'Choisissez une date à venir.' });
+        return this.reservations.getAvailableSlots(id, date).pipe(
+          map((slots) => ({ slots, error: '' })),
+          startWith(null),
+          catchError(() =>
+            of({ slots: [] as AvailableSlot[], error: 'Impossible de charger les créneaux.' }),
+          ),
+        );
+      }),
+    ),
+  );
 
-  minDate = new Date();
-
-  dateFilter = (date: Date | null): boolean => {
-
-    if (!date) {
-      return false;
-    }
-
-    const day = date.getDay();
-
-    return day !== 0 && day !== 6;
-  };
-
-  protected selectSlot(slot: AvailableSlot): void {
-    this.selectedSlot.set(slot);
-
-    this.dateForm.patchValue({
-      startTime: null,
-      endTime: null
-    });
-  }
-
-  protected onSubmit() {
-    const formValue = this.dateForm.getRawValue();
-
-    const startDateTime = this.combineDateAndTime(
-      formValue.date!,
-      formValue.startTime!
+  readonly duration = computed(() => minutes(this.end()) - minutes(this.start()));
+  readonly total = computed(() => ((this.room()?.pricePerHour ?? 0) * this.duration()) / 60);
+  readonly valid = computed(() => {
+    const slot = this.selected();
+    return (
+      !!this.room()?.available &&
+      !!slot &&
+      !!this.availability()?.slots.includes(slot) &&
+      this.duration() >= 60 &&
+      this.start() >= slot.startTime.slice(11, 16) &&
+      this.end() <= slot.endTime.slice(11, 16) &&
+      this.date() === slot.startTime.slice(0, 10)
     );
+  });
 
-    const endDateTime = this.combineDateAndTime(
-      formValue.date!,
-      formValue.endTime!
-    );
-
-    const start = this.formatDateTime(startDateTime);
-    const end = this.formatDateTime(endDateTime);
-
-
-    this.reservationService.bookRoom({
-      roomId: this.id(),
-      startTime: start,
-      endTime: end
-    }).subscribe({
-      next: () => {
-        this.snackbar.open('Réservation effectuée avec succès', 'Fermé', {
-          duration: 3000
-        });
-      },
-      error: (error) => {
-
-        if (error.error.message) {
-          this.errorMessage = error.error.message;
-        } else if (error.error.startTime) {
-          this.errorMessage = error.error.startTime;
-        } else if (error.error.endTime) {
-          this.errorMessage = error.error.endTime;
-        } else {
-          this.errorMessage = 'Une erreur est survenue';
-        }
-      }
-    });
+  changeDate(value: string): void {
+    this.date.set(value);
+    this.selected.set(null);
+    this.error.set('');
   }
 
-  private formatDateTime(date: Date): string {
-    return  date.getFullYear() + '-' +
-      String(date.getMonth() + 1).padStart(2, '0') + '-' +
-      String(date.getDate()).padStart(2, '0') + 'T' +
-      String(date.getHours()).padStart(2, '0') + ':' +
-      String(date.getMinutes()).padStart(2, '0') + ':' +
-      String(date.getSeconds()).padStart(2, '0');
+  selectSlot(slot: AvailableSlot): void {
+    this.selected.set(slot);
+    this.error.set('');
+    const start = slot.startTime.slice(11, 16);
+    this.start.set(start);
+    this.end.set(String(Number(start.slice(0, 2)) + 1).padStart(2, '0') + start.slice(2));
   }
 
-  private combineDateAndTime(date: Date, time: Date): Date {
-    const dateTime = new Date(date);
-    dateTime.setHours(
-      time.getHours(),
-      time.getMinutes(),
-      0,
-      0
-    );
-    return dateTime;
+  book(): void {
+    if (!this.valid() || this.saving()) return;
+    this.saving.set(true);
+    this.reservations
+      .bookRoom({
+        roomId: this.id(),
+        startTime: this.date() + 'T' + this.start() + ':00',
+        endTime: this.date() + 'T' + this.end() + ':00',
+      })
+      .pipe(finalize(() => this.saving.set(false)))
+      .subscribe({
+        next: () => void this.router.navigate(['/my-reservations']),
+        error: (error) => {
+          this.error.set(error.error?.message ?? 'Réservation impossible. Veuillez réessayer.');
+          this.selected.set(null);
+          this.refresh.update((n) => n + 1);
+        },
+      });
   }
-
 }

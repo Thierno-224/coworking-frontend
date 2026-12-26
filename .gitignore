@@ -48,3 +48,8 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Local configuration
+.env
+.env.*
+!.env.example
